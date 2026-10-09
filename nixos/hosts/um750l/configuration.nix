@@ -10,6 +10,8 @@
 
   networking.hostName = "um750l";
 
+  programs.niri.enable = true;
+
   users.users."lonvelyyy" = {
     isNormalUser = true;
     description = "lonvelyyy";
