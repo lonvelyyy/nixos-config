@@ -6,6 +6,9 @@
 
   home.stateVersion = "26.05";
 
+  programs.noctalia.enable = true;  
+  programs.noctalia.systemd.enable = true;
+
   home.packages = with pkgs; [
     alacritty
     fuzzel
