@@ -31,6 +31,8 @@
 
   nixpkgs.config.allowUnfree = true;
 
+  services.gvfs.enable = true;
+
   environment.systemPackages = [
     pkgs.git
   ];

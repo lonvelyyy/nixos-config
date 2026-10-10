@@ -8,11 +8,15 @@
 
   programs.noctalia.enable = true;  
   programs.noctalia.systemd.enable = true;
+  programs.noctalia.settings.shell.polkit_agent = true;
+
+  programs.firefox.enable = true;
 
   xdg.configFile."niri/config.kdl".source = ./home/niri/config.kdl;
 
   home.packages = with pkgs; [
     alacritty
     fuzzel
+    nemo
   ];
 }
