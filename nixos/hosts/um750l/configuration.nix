@@ -14,6 +14,16 @@
 
   hardware.bluetooth.enable = true;
 
+  networking.firewall.checkReversePath = "loose";
+
+  programs.clash-verge = {
+    enable = true;
+    serviceMode = true;
+    tunMode = true;
+    autoStart = true;
+    group = "wheel";
+  };  
+
   programs.niri.enable = true;
 
   services.greetd = {
