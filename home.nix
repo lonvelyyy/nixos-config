@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, unstable, ... }:
 
 {
   home.username = "lonvelyyy";
@@ -9,8 +9,6 @@
   programs.noctalia.enable = true;  
   programs.noctalia.systemd.enable = true;
   programs.noctalia.settings.shell.polkit_agent = true;
-
-  programs.firefox.enable = true;
 
   i18n.inputMethod = {
     enable = true;
@@ -46,12 +44,42 @@
       "switches/@2/reset": 1
   '';
 
+  xdg.mimeApps = {
+    enable = true;
+    defaultApplications = {
+      "text/html" = "vivaldi-stable.desktop";
+      "x-scheme-handler/http" = "vivaldi-stable.desktop";
+      "x-scheme-handler/https" = "vivaldi-stable.desktop";
+    };
+  };
+
   xdg.configFile."niri/config.kdl".source = ./home/niri/config.kdl;
 
+  programs.kitty = {
+    enable = true;
+    extraConfig = ''
+      include themes/noctalia.conf
+    '';
+  };
+
+  programs.obsidian = {
+    enable = true;
+  };
+
+  programs.hermes-agent = {
+    enable = true;
+    desktop.enable = true;
+  };
+
   home.packages = with pkgs; [
-    alacritty
     fuzzel
+    vivaldi
     nemo
+    glib
+    adw-gtk3
     xwayland-satellite
+    unstable.qq
+    unstable.wechat
+    unstable.cc-switch
   ];
 }
