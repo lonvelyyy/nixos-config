@@ -1,8 +1,10 @@
-{ config, pkgs, ... }:
+{ config, gatewayMihomo, lib, pkgs, ... }:
 
 {
   imports = [ 
     ./hardware-configuration.nix
+    ../../modules/dual-gateway.nix
+    ../../gateways.nix
   ];
 
   boot.loader.systemd-boot.enable = true;
@@ -32,7 +34,16 @@
   };
 
   services.tailscale.enable = true;
-  services.tailscale.useRoutingFeatures = "server";
+  services.tailscale.useRoutingFeatures = lib.mkDefault "server";
+  services.dualGateway = {
+    enable = false;
+    mihomoPackage = gatewayMihomo;
+    nodeName = "UM750L";
+    wanInterface = "enp2s0";
+    hotspotInterface = "wlp3s0";
+    hotspotConnection = "Omarchy-Hotspot";
+    hotspotSubnet = "10.42.0.0/24";
+  };
 
   networking.firewall.interfaces = {
     tailscale0 = {

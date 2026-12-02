@@ -15,6 +15,7 @@
 
   outputs = inputs@{ nixpkgs, home-manager, noctalia, ... }: {
     nixosConfigurations.um750l = nixpkgs.lib.nixosSystem {
+      specialArgs.gatewayMihomo = inputs.nixpkgs-unstable.legacyPackages.x86_64-linux.mihomo;
       modules = [
         ./nixos/common.nix
         ./nixos/hosts/um750l/configuration.nix
