@@ -6,7 +6,7 @@ UM750L 已导入共用模块和网关清单。模块默认关闭，可以先完�
 
 所有机器共用 [网关清单](nixos/gateways.nix)。启用模块后，在每台 NixOS 机器的 Clash Verge 中导入 `/etc/dual-gateway/clash-verge.yaml`。同一份清单会生成相同的 YAML。每个名称对应同一个本机 SOCKS 端口，端口后面始终使用独立的 Mihomo Tailscale 出站。本机名称也保留在选择列表里。启用 TUN 前，选择实际要使用的远端网关。
 
-Clash Verge 可以继续用系统已有的软件包。后台出站使用 flake 已锁定的 unstable Mihomo。原有 `VPS-Ordinary` 订阅单独保留。如果两种配置都会在提供网关服务的机器上使用，两种配置的 TUN 都应排除 `tailscale0` 入站和跨网互访使用的子网。
+Clash Verge 可以继续用系统已有的软件包。后台出站使用 flake 已锁定的 unstable Mihomo。原有 `VPS-Ordinary` 订阅单独保留。选中 `VPS-Ordinary` 时，收到的 Exit Node 流量进入 Clash TUN，由普通规则决定国内直连或国外走 VPS。选中 Tailscale 出站配置时，才排除 `tailscale0` 入站，让收到的 Exit Node 流量从实体上联网口发出，避免网关互选时回环。跨网互访继续由原生 Tailscale 子网路由处理。
 
 ## 每台机器的配置
 
