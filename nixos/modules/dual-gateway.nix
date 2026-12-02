@@ -11,12 +11,10 @@ let
     "https://223.6.6.6/dns-query"
   ];
   controlDomains = [ "+.tailscale.com" "+.tailscale.io" "+.ts.net" ];
-  group = "Tailscale-Egress";
 
-  # This file uses only shared inputs. In particular it has no local interface name.
-  profile = (pkgs.formats.yaml { }).generate "tailscale-gateways.yaml" {
+  # The same target generates the same profile on every host.
+  clashProfile = target: (pkgs.formats.yaml { }).generate "Tailscale-${target.name}.yaml" {
     mode = "rule";
-    profile.store-selected = true;
     ipv6 = true;
     tun = {
       enable = true;
@@ -36,19 +34,18 @@ let
       fake-ip-filter = [ "*.local" "*.lan" ] ++ controlDomains;
       default-nameserver = dnsServers;
       nameserver-policy = lib.genAttrs controlDomains (_: map (server: "${server}#DIRECT") dnsServers);
-      nameserver = map (server: "${server}#${group}") dnsServers;
+      nameserver = map (server: "${server}#${target.name}") dnsServers;
     };
-    proxies = map (target: {
+    proxies = [{
       inherit (target) name port;
       type = "socks5";
       server = "127.0.0.1";
       udp = true;
-    }) cfg.targets;
-    proxy-groups = [{ name = group; type = "select"; proxies = selectors; }];
+    }];
     rules = map (cidr:
       let kind = if lib.hasInfix ":" cidr then "IP-CIDR6" else "IP-CIDR";
       in "${kind},${cidr},DIRECT,no-resolve"
-    ) excluded ++ [ "MATCH,${group}" ];
+    ) excluded ++ [ "MATCH,${target.name}" ];
   };
 
   exitService = target:
@@ -182,7 +179,7 @@ in
           port = lib.mkOption { type = lib.types.port; };
         };
       });
-      description = "Ordered gateway choices and their shared loopback ports, including this host.";
+      description = "Gateways and their shared loopback ports, including this host.";
     };
     exitNodesFile = lib.mkOption {
       type = lib.types.str;
@@ -232,7 +229,11 @@ in
       extraSetFlags = [ "--advertise-exit-node" "--accept-routes=true" ]
         ++ lib.optional (cfg.hotspotSubnet != null) "--advertise-routes=${cfg.hotspotSubnet}";
     };
-    environment.etc."dual-gateway/clash-verge.yaml".source = profile;
+    environment.etc = builtins.listToAttrs (map (target:
+      lib.nameValuePair "dual-gateway/Tailscale-${target.name}.yaml" {
+        source = clashProfile target;
+      }
+    ) cfg.targets);
     networking.networkmanager = lib.mkIf (
       cfg.hotspotInterface != null && cfg.hotspotConnection != null && cfg.hotspotSubnet != null
     ) {

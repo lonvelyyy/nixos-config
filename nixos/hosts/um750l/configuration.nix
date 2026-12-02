@@ -36,12 +36,12 @@
   services.tailscale.enable = true;
   services.tailscale.useRoutingFeatures = lib.mkDefault "server";
   services.dualGateway = {
-    enable = false;
+    enable = true;
     mihomoPackage = gatewayMihomo;
     nodeName = "um750l";
     wanInterface = "enp2s0";
     hotspotInterface = "wlp3s0";
-    hotspotConnection = "Omarchy-Hotspot";
+    hotspotConnection = "Hotspot";
     hotspotSubnet = "10.42.0.0/24";
   };
 
