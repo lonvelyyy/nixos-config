@@ -38,7 +38,7 @@
   services.dualGateway = {
     enable = false;
     mihomoPackage = gatewayMihomo;
-    nodeName = "UM750L";
+    nodeName = "um750l";
     wanInterface = "enp2s0";
     hotspotInterface = "wlp3s0";
     hotspotConnection = "Omarchy-Hotspot";

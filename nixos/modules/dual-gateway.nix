@@ -55,6 +55,8 @@ let
     let
       name = lib.toLower target.name;
       unit = "dual-gateway-exit-${name}";
+      # Honor the uppercase keys used by the original shared profile.
+      exitAddress = ''.[$name] // .[($name | ascii_upcase)]'';
       physicalDns = map (server: "${server}#${cfg.wanInterface}") dnsServers;
       backend = pkgs.writeText "${unit}.json" (builtins.toJSON {
         mode = "rule";
@@ -105,14 +107,14 @@ let
           "tailscale-auth-key:${cfg.authKeyFile}";
         ExecCondition = pkgs.writeShellScript "${unit}-ready" ''
           exec ${lib.getExe pkgs.jq} -e --arg name ${lib.escapeShellArg target.name} \
-            '.[$name] | type == "string" and length > 0' \
+            '(${exitAddress}) | type == "string" and length > 0' \
             ${lib.escapeShellArg cfg.exitNodesFile} >/dev/null
         '';
         ExecStartPre = pkgs.writeShellScript "${unit}-config" ''
           set -eu
           ${lib.getExe pkgs.jq} -e --arg name ${lib.escapeShellArg target.name} \
             --slurpfile endpoints ${lib.escapeShellArg cfg.exitNodesFile} ${authInput} '
-              .proxies[0]["exit-node"] = ($endpoints[0][$name] // error("missing exit node"))
+              .proxies[0]["exit-node"] = ($endpoints[0] | (${exitAddress}) // error("missing exit node"))
               | ($key | gsub("[[:space:]]"; "")) as $auth
               | if $auth == "" then . else .proxies[0]["auth-key"] = $auth end
             ' ${backend} > "$RUNTIME_DIRECTORY/config.json"
@@ -197,7 +199,7 @@ in
   config = lib.mkIf cfg.enable {
     assertions = [
       {
-        assertion = builtins.elem cfg.nodeName selectors;
+        assertion = builtins.elem (lib.toLower cfg.nodeName) (map lib.toLower selectors);
         message = "The local node must appear in the shared dual-gateway list.";
       }
       {
