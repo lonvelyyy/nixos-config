@@ -50,7 +50,7 @@ layout {
     }
 }
 
-include "/home/lonvelyyy/.config/niri/noctalia.kdl"
+include optional=true "~/.config/niri/noctalia.kdl"
 
 hotkey-overlay {
 }

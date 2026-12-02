@@ -1,4 +1,4 @@
-{ pkgs, unstable, ... }:
+{ config, lib, pkgs, unstable, ... }:
 
 {
   home.username = "lonvelyyy";
@@ -9,6 +9,15 @@
   programs.noctalia.enable = true;  
   programs.noctalia.systemd.enable = true;
   programs.noctalia.settings.shell.polkit_agent = true;
+  programs.noctalia.settings.hooks.theme_mode_changed = ''
+    PATH="${lib.makeBinPath [ pkgs.glib pkgs.dconf ]}" \
+      ${lib.getExe pkgs.bash} ${config.programs.noctalia.package}/share/noctalia/assets/templates/gtk/apply.sh \
+      --appearance-only "$NOCTALIA_THEME_MODE"
+  '';
+  programs.noctalia.settings.theme.templates = {
+    enable_builtin_templates = true;
+    builtin_ids = [ "niri" ];
+  };
 
   i18n.inputMethod = {
     enable = true;
@@ -66,21 +75,18 @@
     enable = true;
   };
 
-  programs.hermes-agent = {
-    enable = true;
-    desktop.enable = true;
-  };
-
   home.packages = with pkgs; [
-    fuzzel
     vivaldi
     nemo
+    neovim
+    yazi
     glib
     adw-gtk3
     xwayland-satellite
     unstable.qq
     unstable.wechat
     unstable.codex
-    unstable.cc-switch
+    unstable.pi-coding-agent
+    magpie
   ];
 }
