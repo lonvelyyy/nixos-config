@@ -80,6 +80,7 @@
     xwayland-satellite
     unstable.qq
     unstable.wechat
+    unstable.codex
     unstable.cc-switch
   ];
 }
