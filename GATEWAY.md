@@ -13,13 +13,15 @@ Clash Verge 可以继续用系统已有的软件包。后台出站使用 flake �
 1. 核对本机上联网口、热点网口和 NetworkManager 热点连接名。使用 IPv4 共享模式，给热点分配本机专用的网段。新网段也要加到共用清单。
 2. 在本机创建 `/var/lib/dual-gateway/exits.json`，权限设为 `0600`。键是清单里的网关名，值是该网关原生 Tailscale 的地址。未填地址的候选仍显示在菜单中，对应的出站服务会跳过启动。
 3. 启用模块并构建新配置，登录原生 Tailscale，在管理台批准这台机器的 Exit Node 和热点子网。若先构建后登录，可用 `sudo systemctl restart tailscaled-set.service` 重新应用发布参数。让 NetworkManager 热点重连一次，加载允许对端访问热点子网的规则。
-4. 各个 Mihomo 出站第一次启动需要授权。可以通过 `sudo journalctl -fu dual-gateway-exit-nova9se.service` 查看登录提示，也可以设置 `services.dualGateway.authKeyFile` 指向仅 root 可读的本机密钥文件。如果运行后才补上地址，用 `sudo systemctl restart dual-gateway-exit-名称.service` 启动对应出站，服务名中的名称用小写。
+4. 各个 Mihomo 出站第一次启动需要授权。可以通过 `sudo journalctl -fu dual-gateway-exit-k80pro.service` 查看登录提示，也可以设置 `services.dualGateway.authKeyFile` 指向仅 root 可读的本机密钥文件。如果运行后才补上地址，用 `sudo systemctl restart dual-gateway-exit-名称.service` 启动对应出站，服务名中的名称用小写。
+
+要从电脑选择 K80Pro 出网，请先让手机发布 Tailscale Exit Node 并在管理台批准，再把该节点的实际 Tailscale 地址写入本机的地址文件。清单里的 K80Pro 热点网段是当前实测的 `10.216.231.0/24`。发布手机热点的子网路由前，请核对手机实际分配的网段。
 
 地址文件示例使用占位地址。实际地址、订阅链接、授权密钥和 Tailscale 状态保存在各机器上。
 
 ```json
 {
-  "NOVA9SE": "100.64.0.10",
+  "K80Pro": "100.64.0.10",
   "UM750L": "100.64.0.11",
   "EM680": "100.64.0.12"
 }
