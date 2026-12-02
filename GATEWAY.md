@@ -15,13 +15,15 @@ Clash Verge 可以继续用系统已有的软件包。后台出站使用 flake �
 3. 启用模块并构建新配置，登录原生 Tailscale，在管理台批准这台机器的 Exit Node 和热点子网。若先构建后登录，可用 `sudo systemctl restart tailscaled-set.service` 重新应用发布参数。让 NetworkManager 热点重连一次，加载允许对端访问热点子网的规则。
 4. 各个 Mihomo 出站第一次启动需要授权。可以通过 `sudo journalctl -fu dual-gateway-exit-k80pro.service` 查看登录提示，也可以设置 `services.dualGateway.authKeyFile` 指向仅 root 可读的本机密钥文件。如果运行后才补上地址，用 `sudo systemctl restart dual-gateway-exit-名称.service` 启动对应出站，服务名中的名称用小写。
 
-要从电脑选择 K80Pro 出网，请先让手机发布 Tailscale Exit Node 并在管理台批准，再把该节点的实际 Tailscale 地址写入本机的地址文件。清单里的 K80Pro 热点网段是当前实测的 `10.216.231.0/24`。发布手机热点的子网路由前，请核对手机实际分配的网段。
+要从电脑选择 k80pro 出网，请先让手机发布 Tailscale Exit Node 并在管理台批准，再把该节点的实际 Tailscale 地址写入本机的地址文件。清单里的 k80pro 热点网段是当前实测的 `10.216.231.0/24`。发布手机热点的子网路由前，请核对手机实际分配的网段。
+
+从旧版本升级时，将本机 `exits.json` 中原来首字母和 Pro 大写的手机键改为 `k80pro`，保留对应地址，然后重新导入生成的 Clash Verge YAML。
 
 地址文件示例使用占位地址。实际地址、订阅链接、授权密钥和 Tailscale 状态保存在各机器上。
 
 ```json
 {
-  "K80Pro": "100.64.0.10",
+  "k80pro": "100.64.0.10",
   "UM750L": "100.64.0.11",
   "EM680": "100.64.0.12"
 }

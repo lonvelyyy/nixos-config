@@ -1,7 +1,7 @@
 {
   services.dualGateway = {
     targets = [
-      { name = "K80Pro"; port = 18580; }
+      { name = "k80pro"; port = 18580; }
       { name = "UM750L"; port = 18581; }
       { name = "EM680"; port = 18582; }
     ];
