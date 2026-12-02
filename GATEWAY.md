@@ -1,4 +1,4 @@
-# 在 NixOS 上启用网关
+# 在 NixOS 上启用多网关
 
 UM750L 已导入共用模块和网关清单。模块默认关闭，可以先完成本机准备，再在主机配置里打开 `services.dualGateway.enable`。
 
@@ -28,6 +28,10 @@ Clash Verge 可以继续用系统已有的软件包。后台出站使用 flake �
   "EM680": "100.64.0.12"
 }
 ```
+
+## EM680 出口
+
+共用清单已包含 `EM680`，对应本机 SOCKS 端口 `18582`。使用 EM680 的 Linux Tailscale 节点作为出口。在该节点发布并获批后，把它的实际 Tailscale 地址填入每台使用该出口的 NixOS 主机的 `exits.json`，再在 Clash Verge 的 `Tailscale-Egress` 组选择 `EM680`。启用热点时，将实际网段加入清单并批准相应子网路由。
 
 ## 验收
 
