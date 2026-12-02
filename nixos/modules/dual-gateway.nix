@@ -3,6 +3,7 @@
 let
   cfg = config.services.dualGateway;
   tailscaleInterface = "tailscale0";
+  hasHotspot = cfg.hotspotInterface != null || cfg.hotspotConnection != null || cfg.hotspotSubnet != null;
   selectors = map (target: target.name) cfg.targets;
   excluded = lib.unique (cfg.lanSubnets ++ [ "100.64.0.0/10" "fd7a:115c:a1e0::/48" ]);
   dnsServers = [
@@ -154,15 +155,18 @@ in
       description = "Physical interface used for Tailscale outbound transport and DNS.";
     };
     hotspotInterface = lib.mkOption {
-      type = lib.types.strMatching "[A-Za-z0-9_.-]+";
-      description = "NetworkManager hotspot interface.";
+      type = lib.types.nullOr (lib.types.strMatching "[A-Za-z0-9_.-]+");
+      default = null;
+      description = "NetworkManager hotspot interface, when this host provides a hotspot.";
     };
     hotspotConnection = lib.mkOption {
-      type = lib.types.nonEmptyStr;
-      description = "Name of the NetworkManager connection using IPv4 shared mode.";
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = null;
+      description = "Name of the NetworkManager hotspot connection using IPv4 shared mode.";
     };
     hotspotSubnet = lib.mkOption {
-      type = lib.types.strMatching "[0-9.]+/[0-9]+";
+      type = lib.types.nullOr (lib.types.strMatching "[0-9.]+/[0-9]+");
+      default = null;
       description = "IPv4 subnet advertised for this host's hotspot.";
     };
     lanSubnets = lib.mkOption {
@@ -205,8 +209,12 @@ in
         message = "Dual-gateway loopback ports must be unique.";
       }
       {
-        assertion = builtins.elem cfg.hotspotSubnet cfg.lanSubnets && cfg.wanInterface != cfg.hotspotInterface;
-        message = "Use separate WAN and hotspot interfaces and include the local hotspot in the shared subnets.";
+        assertion = !hasHotspot || (
+          cfg.hotspotInterface != null && cfg.hotspotConnection != null
+          && builtins.elem cfg.hotspotSubnet cfg.lanSubnets
+          && cfg.wanInterface != cfg.hotspotInterface
+        );
+        message = "Set all hotspot options together, with separate WAN and hotspot interfaces and a subnet from the shared list.";
       }
       {
         assertion = lib.hasPrefix "/" cfg.exitNodesFile
@@ -219,11 +227,16 @@ in
       interfaceName = tailscaleInterface;
       enable = true;
       useRoutingFeatures = "both";
-      extraSetFlags = [ "--advertise-exit-node" "--advertise-routes=${cfg.hotspotSubnet}" "--accept-routes=true" ];
+      extraSetFlags = [ "--advertise-exit-node" "--accept-routes=true" ]
+        ++ lib.optional (cfg.hotspotSubnet != null) "--advertise-routes=${cfg.hotspotSubnet}";
     };
     environment.etc."dual-gateway/clash-verge.yaml".source = profile;
-    networking.networkmanager.settings.main.firewall-backend = "nftables";
-    networking.networkmanager.dispatcherScripts = [{ source = hotspotDispatcher; }];
+    networking.networkmanager = lib.mkIf (
+      cfg.hotspotInterface != null && cfg.hotspotConnection != null && cfg.hotspotSubnet != null
+    ) {
+      settings.main.firewall-backend = "nftables";
+      dispatcherScripts = [{ source = hotspotDispatcher; }];
+    };
     systemd.services = builtins.listToAttrs (map exitService cfg.targets);
   };
 }
